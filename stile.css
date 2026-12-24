@@ -1,0 +1,108 @@
+@font-face{font-family:Titolo;src:url(font/titolo.woff2) format("woff2");font-display:block}
+@font-face{font-family:Mano;src:url(font/lettera.woff2) format("woff2");font-display:block}
+@font-face{font-family:Testo;src:url(font/testo-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:Testo;src:url(font/testo-700.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{color-scheme:dark;--crema:#fff4e6;--oro:#ffd98a;--rosso:#c9203b;--inchiostro:#3a2136;--carta:#fff8ea}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:#1b0f2b;overscroll-behavior:none}
+body{color:var(--crema);font:500 16px/1.5 Testo,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+#scena{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#scena:active{cursor:grabbing}
+#velo{position:fixed;inset:0;pointer-events:none;background:linear-gradient(rgba(22,9,36,.26),rgba(22,9,36,0) 32%),radial-gradient(ellipse at 50% 58%,transparent 58%,rgba(24,8,38,.52))}
+#fili{position:fixed;top:0;left:0;width:100%;height:74px;pointer-events:none;overflow:visible;transform:translateY(-90px);transition:transform 1.2s cubic-bezier(.3,1.4,.5,1)}
+.titolo #fili{transform:none}
+.b{animation:luce 2.6s ease-in-out infinite}
+@keyframes luce{50%{opacity:.38}}
+
+/* titolo */
+#cielo{position:fixed;z-index:3;left:0;right:0;top:clamp(74px,11.5vh,118px);padding:0 16px;text-align:center;pointer-events:none;transition:opacity .5s,transform .7s}
+.via #cielo{opacity:0;transform:translateY(-34px);visibility:hidden;transition:opacity .5s,transform .7s,visibility 0s .6s}
+h1{margin:0;font:400 clamp(30px,3.6vw + 12px,54px)/1.12 Titolo,Georgia,serif;text-wrap:balance;filter:drop-shadow(0 2px 10px rgba(20,4,34,.55))}
+.parola{display:inline-block;white-space:nowrap}
+.parola span{display:inline-block;opacity:0;transform:translateY(-46px) rotate(-14deg);background:linear-gradient(#fffdf6 34%,#ffe3b4 62%,#f9b98e);-webkit-background-clip:text;background-clip:text;color:transparent;padding:.08em .03em .16em;margin:-.08em -.03em -.16em}
+.titolo h1 .parola span{opacity:1;transform:none;transition:opacity .4s calc(var(--i)*45ms),transform .8s cubic-bezier(.25,1.7,.4,1) calc(var(--i)*45ms)}
+#invito{pointer-events:auto;cursor:pointer;margin:14px 0 0;padding:9px 22px;border-radius:99px;border:1px solid rgba(255,217,138,.55);background:rgba(44,14,54,.58);font-weight:500;font-size:clamp(16px,1vw + 6px,19px);line-height:1.4;opacity:0;transition:opacity .7s 1.3s,background .2s}
+.titolo #invito{opacity:1;animation:invita 2.4s ease-in-out 2.4s infinite}
+#invito:hover{background:rgba(120,30,70,.75)}
+@keyframes invita{50%{transform:translateY(5px);box-shadow:0 0 26px rgba(255,200,120,.42)}}
+#dono{position:fixed;z-index:2;left:0;top:0;width:0;height:0;border:0;padding:0;background:none;cursor:pointer;border-radius:26px}
+.aperta #dono{pointer-events:none}
+:focus,#lettera:focus-visible,#retro:focus-visible{outline:none!important}
+:focus-visible:not(#lettera):not(#retro){outline:3px solid var(--oro)!important}
+:focus-visible{outline:3px solid var(--oro);outline-offset:3px}
+
+/* bande da cinema durante l'apertura */
+body::before,body::after{content:"";position:fixed;z-index:4;left:0;right:0;height:9vh;background:#120719;pointer-events:none;transition:transform .6s cubic-bezier(.6,0,.2,1)}
+body::before{top:0;transform:translateY(-101%)}body::after{bottom:0;transform:translateY(101%)}
+.cinema::before,.cinema::after{transform:none}
+.cinema #fili{transform:translateY(-90px)}
+
+/* lettera */
+#lettera{position:fixed;z-index:5;left:max(5vw,24px);top:50%;width:min(452px,calc(100vw - 28px));transform:translateY(-50%);perspective:1500px}
+#foglio{display:grid;transform-style:preserve-3d;transition:transform .95s cubic-bezier(.5,.05,.25,1.15)}
+#foglio.girato{transform:rotateY(180deg)}
+.faccia{grid-area:1/1;position:relative;display:flex;flex-direction:column;backface-visibility:hidden;-webkit-backface-visibility:hidden;color:var(--inchiostro);border:11px solid transparent;border-radius:14px;box-shadow:0 22px 44px rgba(24,4,34,.55);padding:30px 30px 24px;background:radial-gradient(circle at 18% 12%,#fffdf6,transparent 55%) padding-box,radial-gradient(circle at 88% 92%,#fbe6cb,transparent 50%) padding-box,linear-gradient(var(--carta),var(--carta)) padding-box,repeating-linear-gradient(-45deg,#c9203b 0 16px,#fff6e8 16px 30px,#1f7a5f 30px 46px,#fff6e8 46px 60px) border-box}
+#retro{transform:rotateY(180deg);justify-content:center;gap:16px;padding-block:24px}
+.franco{position:absolute;right:16px;top:14px;width:58px;transform:rotate(5deg);filter:drop-shadow(0 2px 3px rgba(60,20,40,.28))}
+.timbro{position:absolute;right:52px;top:32px;width:104px;opacity:.42;transform:rotate(-9deg);mix-blend-mode:multiply}
+.sigillo{position:absolute;left:50%;top:-41px;width:66px;margin-left:-33px;filter:drop-shadow(0 4px 5px rgba(60,5,20,.45))}
+h2{margin:6px 78px 0 0;font:400 28px/1.16 Titolo,Georgia,serif;color:#a9142d;text-wrap:balance}
+#messaggio{margin:14px 0 0;font:600 26px/1.27 Mano,"Segoe Print",cursive;text-wrap:pretty}
+#messaggio span{display:inline-block;clip-path:inset(-10% 104% -20% -6%)}
+.scritta #messaggio span{clip-path:inset(-10% -8% -20% -6%);transition:clip-path .26s linear calc(var(--i)*105ms)}
+#lucchetto{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;margin-top:20px;position:relative}
+#lucchetto svg{position:absolute;left:13px;top:11px;width:21px;overflow:visible}
+.arco{transition:transform .45s cubic-bezier(.3,1.8,.5,1);transform-origin:17.5px 13px}
+.aperto .arco{transform:translateY(-3px) rotate(38deg)}
+input,#lettera button:not(#chiudi){height:48px;border-radius:12px;font:700 16px Testo,system-ui,sans-serif;border:0}
+input{width:100%;padding:0 14px 0 44px;background:#fff;color:var(--inchiostro);box-shadow:inset 0 0 0 1.5px #d9b9a0,inset 0 2px 5px rgba(90,40,40,.10)}
+input::placeholder{color:#8a6a78;font-weight:500}
+input:focus-visible{outline-color:#1f7a5f;outline-offset:1px}
+#lettera button:not(#chiudi){padding:0 20px;background:linear-gradient(#dc2f4b,#b5162f);color:#fff;cursor:pointer;box-shadow:0 3px 0 #7f0d20;transition:transform .1s,box-shadow .1s}
+#lettera button:not(#chiudi):active{transform:translateY(3px);box-shadow:0 0 0 #7f0d20}
+#lettera button:disabled{opacity:.65}
+#lettera :focus-visible{outline-color:#1f7a5f}
+#errore{grid-column:1/-1;margin:0;min-height:22px;font-size:15px;line-height:22px;color:#a9142d}
+#chiudi{position:absolute;left:-19px;top:-19px;width:44px;height:44px;border:0;border-radius:50%;background:#3a1440;color:var(--crema);cursor:pointer;display:grid;place-items:center;box-shadow:0 4px 10px rgba(24,4,34,.5)}
+#chiudi svg{width:18px}
+dl{margin:0;display:grid;gap:12px}
+dl div{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;padding:10px 10px 11px 16px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1.5px #ecd3b4}
+dt{font-size:14px;line-height:1.35;color:#76506a}dd{margin:0;font-weight:700;font-size:15.5px;line-height:1.35;overflow-wrap:anywhere;user-select:all}
+dl button{grid-area:1/2/3/3;align-self:center;padding:0 12px!important;display:flex;align-items:center;gap:7px}
+dl button svg{width:18px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ok{display:none;stroke-width:3}.fatto svg :not(.ok){display:none}.fatto .ok{display:inline}
+#retro p{margin:0;font-size:15.5px;line-height:1.45}
+#retro a{color:#176a52;font-weight:700;overflow-wrap:anywhere}
+
+#suono{position:fixed;z-index:6;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,217,138,.5);background:rgba(44,14,54,.62);cursor:pointer;display:grid;place-items:center;opacity:0;transition:opacity .6s}
+.titolo #suono{opacity:1}#suono svg{width:24px}
+[aria-pressed=false] .si,[aria-pressed=true] .no{display:none}
+#attesa{position:fixed;z-index:9;inset:0;display:grid;place-content:center;justify-items:center;gap:22px;background:radial-gradient(circle at 50% 42%,#5a1f4b,#1b0f2b 70%);transition:opacity .9s .1s,visibility 0s 1s}
+#attesa img{animation:salta .7s ease-in-out infinite alternate}#attesa i{width:120px;height:5px;border-radius:9px;background:linear-gradient(90deg,transparent,var(--oro),transparent) 0/60% 100% no-repeat rgba(255,255,255,.14);animation:corre 1.1s linear infinite}
+@keyframes salta{to{transform:translateY(-16px) rotate(5deg)}}@keyframes corre{from{background-position:-150% 0}to{background-position:250% 0}}
+.partita #attesa{opacity:0;visibility:hidden}
+
+/* senza 3D: resta la cartolina, tutto il resto funziona */
+.piatto #scena{display:none}.piatto{background:#1b0f2b url(sfondo.jpg) 33% 60%/cover}.piatto #dono{width:80vw;height:52vh;left:10vw;top:40vh}
+
+/* telefono e finestre strette */
+@media(max-aspect-ratio:112/100){
+  #lettera{left:50%;top:max(34px,calc(env(safe-area-inset-top) + 34px));transform:translateX(-50%)}
+  #cielo{top:clamp(66px,9.5vh,104px)}
+}
+@media(max-width:520px){
+  .faccia{padding:22px 18px 12px;border-width:9px}
+  #retro{padding-block:16px;gap:11px}
+  h2{font-size:23px;margin-right:64px}#messaggio{font-size:23px;line-height:1.22;margin-top:9px}
+  .franco{width:48px;right:11px;top:10px}.timbro{display:none}.sigillo{width:54px;margin-left:-27px;top:-34px}
+  #lucchetto{margin-top:13px}#chiudi{left:-10px;top:-20px}dd{font-size:min(16px,4vw)}#retro p{font-size:15px}dl{gap:9px}dl div{padding:7px 8px 8px 13px;column-gap:6px}dl button span{display:none}dl button{width:46px;justify-content:center}
+}
+@media(max-height:560px) and (min-aspect-ratio:112/100){
+  #lettera{left:max(10px,env(safe-area-inset-left));top:6px;transform:none;width:min(520px,60vw);max-height:calc(100dvh - 12px);overflow:auto;padding:26px 10px 8px 14px}
+  #cielo{top:40px}h1{font-size:30px}#invito{margin-top:6px;padding:5px 18px}
+  .faccia{padding:14px 20px 6px;border-width:9px}#retro{padding-block:10px;gap:8px}h2{font-size:22px}#messaggio{font-size:20.5px;line-height:1.2;margin-top:4px}
+  .franco{width:40px;right:12px;top:8px}.timbro{display:none}.sigillo{width:48px;margin-left:-24px;top:-28px}#lucchetto{margin-top:8px}#chiudi{left:-14px;top:-20px}
+  dl{gap:6px}dl div{padding:4px 6px 5px 12px}#retro p{font-size:14.5px;line-height:1.35}#lettera dl button{height:40px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#messaggio span{clip-path:none}}
