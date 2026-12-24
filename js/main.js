@@ -13,8 +13,8 @@ const fili = () => { const W = innerWidth, n = Math.max(2, Math.round(W / 260)),
 const radio = $('radio'); let lettore = null, spenta = false;
 const spegni = () => { spenta = true; try { lettore?.destroy(); } catch {} lettore = null; radio.hidden = true; };
 function musica() {
-  if (lettore || spenta || !radio.hidden) return; radio.hidden = false; const id = 'N8NcQzMQN_U', s = document.createElement('script');
-  window.onYouTubeIframeAPIReady = () => { if (!spenta) lettore = new YT.Player('yt', { width: 200, height: 200, videoId: id, playerVars: { loop: 1, playlist: id, playsinline: 1, rel: 0 }, events: { onReady: e => { e.target.setVolume(12); e.target.playVideo(); }, onError: spegni } }); };
+  if (lettore || spenta || !radio.hidden) return; radio.hidden = false; const fonti = ['N8NcQzMQN_U', '0UVUW11FENs'], s = document.createElement('script'); let i = 0; // la seconda, sempre ufficiale, serve solo se la prima non è disponibile
+  window.onYouTubeIframeAPIReady = () => { if (!spenta) lettore = new YT.Player('yt', { width: 200, height: 200, videoId: fonti[0], playerVars: { playsinline: 1, rel: 0 }, events: { onReady: e => { e.target.setVolume(12); e.target.playVideo(); }, onStateChange: e => { if (e.data === 0) e.target.playVideo(); }, onError: e => ++i < fonti.length ? e.target.loadVideoById(fonti[i]) : spegni() } }); };
   s.src = 'https://www.youtube.com/iframe_api'; s.onerror = spegni; document.head.append(s);
 }
 $('zitto').addEventListener('click', spegni);
