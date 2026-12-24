@@ -9,6 +9,17 @@ for (const h of document.querySelectorAll('[data-lettere]')) { const t = h.textC
 /* filo di lucine in alto */
 const fili = () => { const W = innerWidth, n = Math.max(2, Math.round(W / 260)), col = ['#ffd166', '#ff5b6b', '#7fe0b2', '#ff9fd0', '#8fc7ff']; let d = '', b = '', k = 0; for (let i = 0; i < n; i++) { const x0 = i / n * W, x1 = (i + 1) / n * W, y0 = i % 2 ? 7 : 3, y1 = i % 2 ? 3 : 7, h = 30 + (i * 37 % 13); d += `M${x0} ${y0}Q${(x0 + x1) / 2} ${h * 1.75} ${x1} ${y1}`; const m = Math.round((x1 - x0) / 34); for (let j = 1; j < m; j++) { const u = j / m, x = x0 + (x1 - x0) * u, y = (1 - u) * (1 - u) * y0 + 2 * u * (1 - u) * h * 1.75 + u * u * y1, a = (u - .5) * -26; b += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(1)})"><rect x="-2.6" y="-1" width="5.2" height="6" rx="1.4" fill="#2b1f3a"/><g class="b" style="animation-delay:-${(k * .53 % 3).toFixed(2)}s"><circle cy="12" r="17" fill="url(#g${k % 5})"/><path d="M0 4.4C5.2 6 6 13.4 0 19.6C-6 13.4 -5.2 6 0 4.4Z" fill="${col[k % 5]}"/><path d="M-1.8 7.6Q-3.4 11 -1.8 14" stroke="#fff" stroke-opacity=".75" stroke-width="1.3" fill="none" stroke-linecap="round"/></g></g>`; k++; } } $('fili').setAttribute('viewBox', `0 0 ${W} 74`); $('fili').innerHTML = `<defs>${col.map((c, i) => `<radialGradient id="g${i}"><stop stop-color="${c}" stop-opacity=".6"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('')}</defs><path d="${d}" fill="none" stroke="#2b1f3a" stroke-width="2.4"/>${b}`; }; fili(); addEventListener('resize', fili);
 
+/* musica: audio ufficiale di Feliz Navidad da YouTube, a volume basso. Si carica solo quando si apre il regalo */
+const radio = $('radio'); let lettore = null, spenta = false;
+const spegni = () => { spenta = true; try { lettore?.destroy(); } catch {} lettore = null; radio.hidden = true; };
+function musica() {
+  if (lettore || spenta || !radio.hidden) return; radio.hidden = false; const id = 'N8NcQzMQN_U', s = document.createElement('script');
+  window.onYouTubeIframeAPIReady = () => { if (!spenta) lettore = new YT.Player('yt', { width: 200, height: 200, videoId: id, playerVars: { loop: 1, playlist: id, playsinline: 1, rel: 0 }, events: { onReady: e => { e.target.setVolume(12); e.target.playVideo(); }, onError: spegni } }); };
+  s.src = 'https://www.youtube.com/iframe_api'; s.onerror = spegni; document.head.append(s);
+}
+$('zitto').addEventListener('click', spegni);
+const spazio = r => { radio.style.setProperty('--sotto', r.bottom + 'px'); scena?.mostra('lettera', r); };
+
 /* eventi dalla scena */
 const dono = $('dono');
 function eventi(n, x, y, w, h) {
@@ -17,12 +28,12 @@ function eventi(n, x, y, w, h) {
   if (n === 'lettera') return apriLettera(); if (n === 'giraffa' && stato === 'riposta') apriLettera();
 }
 function apri() {
-  if (stato === 'riposta') { scena?.tocca(); return apriLettera(); } if (stato !== 'chiuso' && stato !== 'attesa') return; stato = 'apre'; corpo.classList.add('titolo', 'via', 'cinema'); dono.setAttribute('aria-label', 'Riapri la lettera');
+  if (stato === 'riposta') { scena?.tocca(); return apriLettera(); } if (stato !== 'chiuso' && stato !== 'attesa') return; stato = 'apre'; musica(); corpo.classList.add('titolo', 'via', 'cinema'); dono.setAttribute('aria-label', 'Riapri la lettera');
   if (scena) scena.apri(); else setTimeout(apriLettera, 350);
 }
 const let_ = $('lettera'), foglio = $('foglio');
 function apriLettera() {
-  const prima = stato !== 'riposta'; stato = 'lettera'; corpo.classList.remove('cinema'); corpo.classList.add('aperta', 'via'); let_.hidden = false; const r = foglio.getBoundingClientRect(); scena?.mostra('lettera', r); const b = scena ? scena.busta() : { x: innerWidth / 2, y: innerHeight * .8 };
+  const prima = stato !== 'riposta'; stato = 'lettera'; corpo.classList.remove('cinema'); corpo.classList.add('aperta', 'via'); let_.hidden = false; const r = foglio.getBoundingClientRect(); spazio(r); const b = scena ? scena.busta() : { x: innerWidth / 2, y: innerHeight * .8 };
   if (!calmo) foglio.animate([{ transform: `translate(${b.x - r.left - r.width / 2}px,${b.y - r.top - r.height / 2}px) rotate(-9deg) scale(.10)`, opacity: .2 }, { opacity: 1, offset: .25 }, { transform: 'translate(0,-10px) rotate(1.6deg) scale(1.04)', offset: .78 }, { transform: 'none' }], { duration: prima ? 1050 : 650, easing: 'cubic-bezier(.3,.8,.3,1)' });
   setTimeout(() => let_.classList.add('scritta'), calmo ? 0 : prima ? 820 : 0); let_.focus({ preventScroll: true });
 }
@@ -36,12 +47,12 @@ $('lucchetto').addEventListener('submit', async e => {
   try {
     const S = crypto.subtle, m = await S.importKey('raw', new TextEncoder().encode(v), 'PBKDF2', false, ['deriveKey']), k = await S.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: B(box.s), iterations: 600000 }, m, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
     const [a, p] = JSON.parse(new TextDecoder().decode(await S.decrypt({ name: 'AES-GCM', iv: B(box.i) }, k, B(box.d)))); { const [u, d] = a.split('@'); $('em').replaceChildren(u, document.createElement('wbr'), '@' + d); } $('pw').textContent = p; $('codice').blur(); f.classList.add('aperto');
-    setTimeout(() => { $('retro').hidden = false; foglio.classList.add('girato'); $('fronte').inert = true; scena?.mostra('lettera', let_.getBoundingClientRect()); scena?.festa(); $('retro').focus({ preventScroll: true }); }, calmo ? 0 : 620);
+    setTimeout(() => { $('retro').hidden = false; foglio.classList.add('girato'); $('fronte').inert = true; spazio(let_.getBoundingClientRect()); scena?.festa(); $('retro').focus({ preventScroll: true }); }, calmo ? 0 : 620);
   } catch { $('errore').textContent = 'Password sbagliata, riprova'; if (!calmo) f.animate([0, -9, 8, -6, 4, 0].map(x => ({ transform: `translateX(${x}px)` })), 380); } b.disabled = false;
 });
 $('retro').addEventListener('click', async e => { const b = e.target.closest('button[data-c]'); if (!b) return; const d = $(b.dataset.c); try { await navigator.clipboard.writeText(d.textContent); b.classList.add('fatto'); b.lastElementChild.textContent = 'Fatto'; setTimeout(() => { b.classList.remove('fatto'); b.lastElementChild.textContent = 'Copia'; }, 1600); } catch { getSelection().selectAllChildren(d); } });
 
-addEventListener('resize', () => { if (stato === 'lettera') setTimeout(() => scena?.mostra('lettera', let_.getBoundingClientRect()), 60); });
+addEventListener('resize', () => { if (stato === 'lettera') setTimeout(() => spazio(let_.getBoundingClientRect()), 60); });
 
 /* partenza */
 const piatto = () => { if (scena) return; corpo.classList.add('piatto', 'titolo', 'partita'); stato = 'chiuso'; };
