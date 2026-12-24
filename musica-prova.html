@@ -1,6 +1,0 @@
-<!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><title>prova</title><body style="font:16px sans-serif"><div id="r"></div>
-<script>
-const ids={N8NcQzMQN_U:'VEVO','0UVUW11FENs':'FaWiJo'},out=document.getElementById('r');
-window.onYouTubeIframeAPIReady=()=>{for(const id in ids){const d=document.createElement('div'),p=document.createElement('p'),n=ids[id];p.textContent=n+': attesa';out.append(p,d);new YT.Player(d,{width:200,height:200,videoId:id,playerVars:{playsinline:1,mute:1},events:{onReady:e=>{e.target.mute();e.target.playVideo();p.textContent=n+': pronto';setInterval(()=>{p.textContent=n+': stato '+e.target.getPlayerState()+' secondi '+Math.round(e.target.getCurrentTime()||0)+' muto '+e.target.isMuted()+(e.target.err?' ERRORE '+e.target.err:'')},700)},onError:e=>{e.target.err=e.data}}})}};
-const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.append(s);
-</script>
