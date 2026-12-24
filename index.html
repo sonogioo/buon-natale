@@ -9,7 +9,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:#34122f;color:var(--snow);font:500 19px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
-main{position:relative;height:100%;min-height:700px;display:flex;flex-direction:column;align-items:center;text-align:center;overflow:hidden;padding:clamp(24px,5vh,48px) 20px 0;background:linear-gradient(#2a0f2e,#6b1f45 48%,#d2607a 80%)}
+main{position:relative;height:100%;min-height:740px;display:flex;flex-direction:column;align-items:center;text-align:center;overflow:hidden;padding:clamp(24px,5vh,48px) 20px 0;background:linear-gradient(#2a0f2e,#6b1f45 48%,#d2607a 80%)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body><main>
 <style>
@@ -36,7 +36,7 @@ h1{margin:0;font:400 clamp(29px,5.2vw,42px)/1.12 "Young Serif",Georgia,serif;tex
 #msg{opacity:0;visibility:hidden;text-wrap:pretty}
 .open #msg{opacity:1;visibility:visible;transition-delay:.35s}
 .open #hint{opacity:0}
-#safe{height:112px;margin:14px auto 0;max-width:380px;opacity:0;visibility:hidden;transition:opacity .5s}
+#safe{height:172px;margin:14px auto 0;max-width:380px;opacity:0;visibility:hidden;transition:opacity .5s}
 .open #safe{opacity:1;visibility:visible;transition-delay:.6s}
 #lock{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}#lock[hidden]{display:none}
 #safe input,#safe button{font:600 16px Figtree,system-ui,sans-serif;height:46px;border-radius:10px;border:0}
@@ -47,6 +47,7 @@ h1{margin:0;font:400 clamp(29px,5.2vw,42px)/1.12 "Young Serif",Georgia,serif;tex
 #cred{margin:0;background:#fff4ee;color:#34122f;border-radius:12px;padding:5px 6px 5px 14px;text-align:left}
 #cred div{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;padding:3px 0}
 #cred dt{font-size:13px;line-height:1.3;align-self:end}#cred dd{margin:0;font-weight:600;font-size:16px;line-height:1.3;overflow-wrap:anywhere;user-select:all}
+#cred p{margin:4px 8px 6px 0;padding-top:7px;border-top:1px solid #e3c3c0;font-size:14px;line-height:1.35}
 #cred button{grid-area:1/2/3/3;height:44px;padding:0 12px;font-size:14px;min-width:72px}
 #gift{all:unset;box-sizing:border-box;position:relative;z-index:2;flex:1 1 0;min-height:0;display:flex;justify-content:center;align-items:flex-end;width:min(440px,100%);cursor:pointer;-webkit-tap-highlight-color:transparent;padding:8px 0 10px}
 #gift svg{height:100%;width:100%;overflow:visible}
@@ -65,7 +66,7 @@ main:not(.open) #box{animation:w 3.2s ease-in-out infinite}
 <div class="sw" aria-live="polite"><p id="hint">Clicca sul regalo</p>
 <p id="msg">So che hai avuto divergenze con te stesso e le stai avendo ma sappi che ci siamo per te, fatti solo sentire. Becchiamoci ogni tanto scemo.</p></div>
 <div id="safe"><form id="lock"><input id="codice" type="text" aria-label="Password" placeholder="Password" autocomplete="off" autocapitalize="none" spellcheck="false"><button>Apri</button><p id="err" role="alert"></p></form>
-<dl id="cred" hidden><div><dt>Email Spotify</dt><dd id="em"></dd><button type="button" data-c="em">Copia</button></div><div><dt>Password</dt><dd id="pw"></dd><button type="button" data-c="pw">Copia</button></div></dl></div></div>
+<dl id="cred" hidden><div><dt>Gmail</dt><dd id="em"></dd><button type="button" data-c="em">Copia</button></div><div><dt>Password di Gmail</dt><dd id="pw"></dd><button type="button" data-c="pw">Copia</button></div><p>Su Spotify premi <b>Continua con Google</b> ed entra con questa Gmail. Con email e password normali non funziona.</p></dl></div></div>
 <button id="gift" aria-expanded="false" aria-label="Apri il regalo">
 <svg viewBox="0 0 400 530" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
 <defs>
