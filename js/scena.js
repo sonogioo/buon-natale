@@ -14,7 +14,9 @@ const INQ = {
 const POSTI = { o: { albero: [-2.75, -2.4], dono: [-2.0, 2.5], amici: [3.55, 4.6], largo: 1, luna: [.285, .182] }, v: { albero: [0, -2.4], dono: [-.80, 2.3], amici: [.58, 7.1], largo: .88, luna: [.135, .070] } };
 
 export function avvia({ canvas, eventi, piccolo, calmo, prova }) {
-  const r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!prova }); r.shadowMap.enabled = true; r.shadowMap.autoUpdate = !piccolo; r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.06;
+  // senza accelerazione grafica (per esempio se è spenta nel browser) si disegna più leggero
+  const povero = (() => { try { const c = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true }), d = c?.getExtension('WEBGL_debug_renderer_info'), lento = !c || /swiftshader|llvmpipe|softpipe|basic render/i.test(c.getParameter(d ? d.UNMASKED_RENDERER_WEBGL : c.RENDERER)); c?.getExtension('WEBGL_lose_context')?.loseContext(); return lento; } catch { return false; } })();
+  const r = new THREE.WebGLRenderer({ canvas, antialias: !povero, powerPreference: 'high-performance', preserveDrawingBuffer: !!prova }); r.shadowMap.enabled = true; r.shadowMap.autoUpdate = !piccolo && !povero; r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.06;
   const scena = new THREE.Scene(); scena.fog = new THREE.Fog(ORIZZONTE, 24, 165); const mat = materiali(); scena.environment = riflessi(r); scena.environmentIntensity = .33;
   const cam = new THREE.PerspectiveCamera(30, 1, .1, 700), luci = accendi(scena, piccolo), eff = new Effetti(scena, piccolo), mondo = creaMondo(scena, mat, piccolo), albero = creaAlbero(mat, piccolo), treno = creaTreno(mat), regalo = new Regalo(mat), sc = new Scenetta(scena, mat, eff, !piccolo);
   const doni = new Pezzi(); [[-1.55, 1.55, .62, .5, .62, .3, '#2f7f6b', '#ffd98a', '#3f9a82'], [1.45, 1.5, .7, .42, .6, -.4, '#d8213c', '#fff1e2'], [-.75, 2.08, .5, .62, .5, .1, '#fff1e2', '#d8213c', '#ffc9bd'], [.65, 2.12, .46, .36, .5, .7, '#8e3bb0', '#ffd98a'], [2.15, .35, .5, .74, .5, .2, '#e0a43a', '#c21f36'], [-2.15, .3, .6, .4, .5, 1.2, '#3b6fb0', '#fff1e2', '#6f9bd0'], [1.52, 1.45, .36, .30, .36, .5, '#fff1e2', '#2f7f6b']].forEach(([x, z, w, h, d, a, c1, c2, c3], i) => pacco(doni, [x, i === 6 ? .43 : 0, z], [w, h, d], a, c1, c2, c3)); albero.add(doni.mesh(mat.matto)); const ta = new THREE.Group(); ta.add(albero, treno); scena.add(ta, regalo.g);
@@ -42,7 +44,7 @@ export function avvia({ canvas, eventi, piccolo, calmo, prova }) {
   const pr = V(), px = (v, out = {}) => { pr.copy(v).project(cam); out.x = (pr.x * .5 + .5) * st.W; out.y = (-pr.y * .5 + .5) * st.H; out.z = pr.z; return out; }, raggio = (v, q) => { pr.copy(v).applyMatrix4(cam.matrixWorldInverse); return q * st.H * .5 * cam.projectionMatrix.elements[5] / -pr.z; };
   const m0 = V(), m1 = V(), m2 = V(), dono = V(), camL = V(), asse = V(0, 1, 0);
 
-  function fotogramma(dt) {
+  function fotogramma(dt, disegna = true) {
     const fermo = calmo, vivo = fermo ? 0 : dt; st.t += dt; const t = fermo ? 6.3 : st.t;
     // telecamera
     if (st.intro < 1) { st.intro = Math.min(1, st.intro + dt / 5.4); const a = INQ[st.modo].amici, b = meta(), u = liscio(.24, 1, st.intro), k = Math.sin(u * PI); c.pos.set(...a.pos).lerp(m0.set(...b.pos), u); c.pos.y += k * 1.6; c.pos.x += k * (st.modo === 'o' ? 1.2 : .5) + (1 - u) * (st.intro * 2.2 - .5); c.mira.set(...a.mira).lerp(m0.set(...b.mira), u); c.fov = mix(a.fov, b.fov, u); c.sx = c.sy = 0; if (!st.detto && st.intro > .40) { st.detto = 1; eventi('titolo'); } if (st.intro >= 1) eventi('pronto'); }
@@ -59,8 +61,7 @@ export function avvia({ canvas, eventi, piccolo, calmo, prova }) {
     luci.dono.intensity = verso0(luci.dono.intensity, regalo.aperto ? 24 + Math.sin(t * 7) * 2 : 5 + Math.sin(t * 2.4) * 2.5, 5, dt); luci.albero.intensity = 32 + Math.sin(t * 1.9) * 2.5;
     if (st.festa > 0) { st.festa -= dt; if (Math.random() < dt * 1.7) spara(Math.random() < .28); } eff.aggiorna(t, dt); luci.cielo.intensity = st.amb + eff.lampo * .55;
     for (let i = dopo.length; i--;) if ((dopo[i].t -= dt) <= 0) dopo.splice(i, 1)[0].f();
-    if (piccolo && (prova || ++st.quadro % 2)) r.shadowMap.needsUpdate = true; // sui telefoni le ombre si aggiornano a fotogrammi alterni
-    r.render(scena, cam);
+    if (disegna) { if ((piccolo || povero) && (prova || ++st.quadro % 2)) r.shadowMap.needsUpdate = true; r.render(scena, cam); } // sui telefoni le ombre si aggiornano a fotogrammi alterni
     // pulsante vero sopra il regalo (tastiera, dito, lettori di schermo)
     m0.copy(regalo.g.position); m0.y = regalo.aperto ? 2.6 : .95; const q = px(m0), R = raggio(m0, regalo.aperto ? 2.4 : 1.35); eventi('dono', q.x, q.y, R * 2, R * (regalo.aperto ? 2.2 : 2.1));
   }
@@ -83,11 +84,24 @@ export function avvia({ canvas, eventi, piccolo, calmo, prova }) {
   const su = e => { if (!giu) return; st.preso = false; st.giroV = lim(st.giroV, -1.6, 1.6); if (giu.m <= 6 && e.type === 'pointerup' && st.intro >= .4) tocco(e.clientX, e.clientY); giu = null; }; canvas.addEventListener('pointerup', su); canvas.addEventListener('pointercancel', su);
 
   /* via */
-  st.dpr = Math.min(devicePixelRatio || 1, piccolo ? 1.6 : 2); misura(); addEventListener('resize', misura); taglia(); mondo.aggiorna(0);
+  st.dpr = povero ? .7 : Math.min(devicePixelRatio || 1, piccolo ? 1.6 : 2); misura(); addEventListener('resize', misura); taglia(); mondo.aggiorna(0);
   sc.t = 15.9; { const q = V(0, 3, 16); for (let i = 0; i < 40; i++) sc.aggiorna(1 / 30, q, q, true); }
-  let prec = 0, somma = 0, n = 0, giri = 0; const ciclo = ms => { requestAnimationFrame(ciclo); const dt = Math.min(.05, (ms - prec) / 1000 || .016); const vero = ms - prec; prec = ms; fotogramma(dt);
-    // se il dispositivo fatica, abbassa la risoluzione finché scorre bene
-    if (!document.hidden && vero < 250) { somma += vero; if (++n === 50) { const media = somma / n; somma = n = 0; if (++giri > 1 && media > 23 && st.dpr > .8) { st.dpr = Math.max(.8, st.dpr * (media > 34 ? .7 : .84)); misura(); if (st.dpr < 1.05 && media > 34) luci.luna.shadow.mapSize.setScalar(1024); } } } };
+  // se il dispositivo fatica si abbassa la risoluzione; se non cambia niente (30 fotogrammi fissi col risparmio energetico) si rimette com'era
+  let tempi = [], somma = 0, giri = 0, prima = null, basta = false;
+  const ritmo = vero => {
+    if (basta || document.hidden || vero > 3000) return; tempi.push(vero); somma += vero; if (tempi.length < 50 && (somma < 3000 || tempi.length < 6)) return;
+    const media = tempi.sort((a, b) => a - b)[tempi.length >> 1], minimo = media > 100 ? .5 : povero ? .7 : .8; tempi = []; somma = 0; if (++giri < 2) return;
+    if (prima && media < 36 && media > prima.media * .93) { st.dpr = prima.dpr; basta = true; return misura(); }
+    if (media < 18 && st.dpr < .7) { st.dpr = .8; prima = null; return misura(); }
+    if (media < 23 || st.dpr <= minimo) { prima = null; return; }
+    prima = { media, dpr: st.dpr }; st.dpr = Math.max(minimo, st.dpr * (media > 34 ? .7 : .84)); misura();
+    const o = luci.luna.shadow; if (st.dpr < 1.05 && media > 34 && o.mapSize.x > 1024) { o.mapSize.setScalar(1024); o.map?.dispose(); o.map = null; }
+  };
+  let prec = 0, scorso = 16; const ciclo = ms => {
+    requestAnimationFrame(ciclo); const vero = prec ? ms - prec : 16; prec = ms;
+    // sui dispositivi lenti la scena tiene comunque il tempo vero: i passi in più si calcolano senza disegnarli. Un singolo intoppo invece non fa saltare niente
+    let resto = Math.min(vero, 3000, Math.max(50, scorso)) / 1000; scorso = vero; while (resto > .05) { fotogramma(.05, false); resto -= .05; } fotogramma(Math.max(.001, resto)); ritmo(vero);
+  };
   fotogramma(.016); if (!prova) requestAnimationFrame(ciclo);
   return {
     apri() { if (regalo.aperto) return; st.intro = 1; st.nome = 'dono'; st.giroV = 0; st.giro *= .3; regalo.apri(); if (calmo) { for (let i = 0; i < 140; i++) regalo.aggiorna(6.3, 1 / 30, st.punta, eff, k => k === 'lettera' && setTimeout(() => eventi('lettera'), 0), true); st.nome = 'lettera'; taglia(); } },
