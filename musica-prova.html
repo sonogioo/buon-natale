@@ -1,0 +1,6 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><title>prova</title><body style="font:16px sans-serif"><button id="b">Prova</button><div id="r"></div>
+<script>
+const ids={N8NcQzMQN_U:'VEVO audio',aQkY2UFBUb4:'BBC',xMtuVP8Mj4o:'ognet'},out=document.getElementById('r');
+window.onYouTubeIframeAPIReady=()=>{for(const h of ['https://www.youtube.com','https://www.youtube-nocookie.com'])for(const id in ids){const d=document.createElement('div'),p=document.createElement('p'),n=ids[id]+' '+h.slice(12);p.textContent=n+': attesa';out.append(p,d);new YT.Player(d,{host:h,width:200,height:200,videoId:id,playerVars:{playsinline:1},events:{onReady:e=>{e.target.setVolume(12);e.target.playVideo();p.textContent=n+': pronto'},onStateChange:e=>p.textContent=n+': stato '+e.data+' volume '+e.target.getVolume()+' muto '+e.target.isMuted()+' '+e.target.getVideoData().title,onError:e=>p.textContent=n+': ERRORE '+e.data}})}};
+b.onclick=()=>{const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.append(s)}
+</script>
